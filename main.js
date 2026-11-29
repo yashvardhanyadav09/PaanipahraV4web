@@ -8,7 +8,7 @@
 // Data comes from the API. The page refreshes itself every REFRESH_SECONDS.
 // ------------------------------------------------------------------------------
 
-const API_BASE = "https://paanipahrav3api.onrender.com";
+const API_BASE = "https://paanipahrav4api.onrender.com";
 const API_COOLERS = API_BASE + "/api/coolers";
 const API_COOLER = API_BASE + "/api/coolers/";        // + cooler id
 const API_MAIN_TANK = API_BASE + "/api/main-tank";
