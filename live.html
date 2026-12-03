@@ -2,23 +2,168 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Jal Trinetra: Live</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paani Pahra : Live View</title>
+    <link rel="icon" href="favicon.ico?v=2" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="pages.css">
 </head>
 <body>
-    <div class="header" id="title">
-        Live View
+
+<header class="top-bar">
+    <div class="brand">
+        <div class="brand-logo">&#128167;</div>
+        <div>
+            <span class="brand-text">Paani Pahra</span>
+            <span class="brand-sub">AI Based RO Water Mgt System</span>
+        </div>
     </div>
-    <div class="container" id="container">
-        <!-- Content injected by JavaScript -->
+    <nav class="menu">
+        <a href="maindashboard.html">Dashboard</a>
+        <a href="weatherreport.html">Weather Report</a>
+        <a href="aboutus.html">About Us</a>
+    </nav>
+</header>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Live View</h1>
+            <p>Live feed and full status of a single water cooler</p>
+        </div>
+        <a href="maindashboard.html" class="btn-ghost">&larr; Back to Dashboard</a>
     </div>
-    <a href="maindashboard.html" class="show-live-btn" style="max-width:220px;margin:10px auto;display:block;text-align:center;">
-        Back To Main Dashboard
-    </a>
-    <script src="main.js"></script>
-    <script>      
-        // Run after HTML is loaded
-        window.onload = showCooler;
-    </script>
+
+    <div id="live"><div class="skeleton"></div></div>
+</main>
+
+<script src="site.js"></script>
+<script>
+    function detailRow(label, value) {
+        return `<div><div class="lv-detail-label">${label}</div><div class="lv-detail-value">${value}</div></div>`;
+    }
+
+    function alarmTile(label, active) {
+        return `
+            <div class="alarm ${active ? 'is-alert' : ''}">
+                <div class="alarm-name">${esc(label)}</div>
+                <span class="badge ${active ? 'alert' : 'ok'}">${active ? 'Active' : 'Clear'}</span>
+            </div>`;
+    }
+
+    function render() {
+        const id = new URLSearchParams(location.search).get('cooler');
+        const c = COOLERS.find(x => x.id === id);
+        const container = document.getElementById('live');
+
+        if (!c) {
+            document.title = 'Paani Pahra : Live View';
+            container.innerHTML = `
+                <div class="section"><div class="msg-box error">
+                    Cooler not found. Please return to the dashboard and choose a cooler.
+                </div></div>`;
+            return;
+        }
+
+        const e = evaluateCooler(c);
+        document.title = `Paani Pahra : ${c.id} Live View`;
+
+        const activeCount = e.activeAlarms.length;
+        const alarmRows = ALARM_DEFS.map(([key, label]) => alarmTile(label, e.alarms[key])).join('');
+
+        container.innerHTML = `
+            <div class="lv-band state-${e.worst}">
+                <div>
+                    <h2 class="lv-band-title">${esc(c.id)}</h2>
+                    <div class="lv-band-sub">${esc(c.wing)} · ${esc(c.floor)} · Updated ${stampLong(c.updatedAt)}</div>
+                </div>
+                <div class="lv-band-right">
+                    <span class="lv-live-badge">LIVE</span>
+                    <span class="cc-chip ${e.worst}">${CHIP_TEXT[e.worst]}</span>
+                </div>
+            </div>
+
+            <div class="lv-grid">
+                <div class="lv-panel">
+                    <div class="lv-panel-head">
+                        <div class="section-title">Live feed</div>
+                    </div>
+                    <div class="video-wrap">
+                        <iframe src="${esc(c.video)}" title="${esc(c.id)} live feed"
+                                allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <div class="lv-caption">Camera feed for ${esc(c.id)}, ${esc(c.wing)}, ${esc(c.floor)}</div>
+                </div>
+
+                <div class="lv-panel">
+                    <div class="lv-panel-head">
+                        <div class="section-title">Cooler status</div>
+                        <span class="badge ${activeCount ? 'alert' : 'ok'}">${activeCount ? activeCount + ' active alarm' + (activeCount > 1 ? 's' : '') : 'No alarms'}</span>
+                    </div>
+
+                    <div>
+                        <div class="lv-detail-label">Water level</div>
+                        <div class="lv-level-value">${c.levelL}<small>L</small></div>
+                        <div class="bar" style="margin-top:0.5rem"><span class="${e.levelState}" style="width:${e.pct}%"></span></div>
+                        <div class="lv-level-meta">${Math.round(e.pct)}% of ${c.capacityL} L capacity</div>
+                    </div>
+
+                    <div class="cc-metrics" style="margin-top:0.85rem">
+                        <div class="cc-metric">
+                            <div class="cc-label">Consumption</div>
+                            <div class="cc-value">${c.consumptionL}<small>L</small></div>
+                        </div>
+                        <div class="cc-metric">
+                            <div class="cc-label">RO TDS</div>
+                            <div class="cc-value ${e.tdsState}">${c.tdsPpm}<small>ppm</small></div>
+                        </div>
+                        <div class="cc-metric">
+                            <div class="cc-label">Temperature</div>
+                            <div class="cc-value ${e.tempState}">${c.tempC}<small>°C</small></div>
+                        </div>
+                        <div class="cc-metric">
+                            <div class="cc-label">Safety</div>
+                            <div class="cc-value ${e.safety}">${SAFETY_TEXT[e.safety]}</div>
+                        </div>
+                        <div class="cc-metric wide">
+                            <div class="cc-label">System working</div>
+                            <div class="cc-value ${c.systemOk ? 'safe' : 'danger'}">${c.systemOk ? 'OK' : 'Fault'}</div>
+                        </div>
+                    </div>
+
+                    <div class="section-title" style="margin:1rem 0 0.5rem">Device details</div>
+                    <div class="lv-detail-grid">
+                        ${detailRow('Cooler ID', esc(c.id))}
+                        ${detailRow('Capacity', c.capacityL + ' L')}
+                        ${detailRow('Wing', esc(c.wing))}
+                        ${detailRow('Floor', esc(c.floor))}
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" style="margin-top:0.8rem">
+                <div class="section-head">
+                    <div class="section-title">Alarm status</div>
+                    <span class="badge ${activeCount ? 'alert' : 'ok'}">${activeCount ? activeCount + ' active' : 'All clear'}</span>
+                </div>
+                <div class="lv-alarms">${alarmRows}</div>
+
+                <div class="section-title" style="margin:1rem 0 0.5rem">Alarm thresholds</div>
+                <div class="lv-thresholds">
+                    <div class="kv-row"><span>Low water level</span><strong>below ${CONFIG.lowLevelPct}% of capacity</strong></div>
+                    <div class="kv-row"><span>Water level caution</span><strong>below ${CONFIG.levelWarnPct}% of capacity</strong></div>
+                    <div class="kv-row"><span>Temperature normal</span><strong>${CONFIG.tempNormalMin} to ${CONFIG.tempNormalMax} °C</strong></div>
+                    <div class="kv-row"><span>Temperature alarm</span><strong>below ${CONFIG.tempAlarmMin} or above ${CONFIG.tempAlarmMax} °C</strong></div>
+                    <div class="kv-row"><span>RO TDS normal</span><strong>up to ${CONFIG.tdsNormalMax} ppm</strong></div>
+                    <div class="kv-row"><span>RO TDS alarm</span><strong>above ${CONFIG.tdsAlarmMax} ppm</strong></div>
+                </div>
+            </div>`;
+    }
+
+    render();
+</script>
 </body>
 </html>

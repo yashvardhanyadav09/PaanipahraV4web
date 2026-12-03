@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paani Pahra : Live View</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+
+<header class="top-bar">
+    <div class="brand">
+        <div class="brand-logo">&#128167;</div>
+        <div>
+            <span class="brand-text">Paani Pahra</span>
+            <span class="brand-sub">AI Based RO Water Mgt System</span>
+        </div>
+    </div>
+    <nav class="menu">
+        <a href="maindashboard.html">Dashboard</a>
+        <a href="weatherreport.html">Weather Report</a>
+        <a href="aboutus.html">About Us</a>
+    </nav>
+</header>
+
+<main class="page">
+    <div class="live-head-bar">
+        <div>
+            <h1 id="pageTitle" style="margin:0;font-size:1.3rem;color:var(--primary)">Live View</h1>
+            <p id="pageSub" style="margin:0.15rem 0 0;color:var(--text-2);font-size:0.82rem"></p>
+        </div>
+        <a href="maindashboard.html" class="btn-ghost">&larr; Back to Dashboard</a>
+    </div>
+
+    <div id="live"><div class="skeleton"></div></div>
+</main>
+
+<script src="site.js"></script>
+<script>
+    function rowState(value, state) {
+        return `<strong class="${state}">${value}</strong>`;
+    }
+
+    function render() {
+        const id = new URLSearchParams(location.search).get('cooler');
+        const c = COOLERS.find(x => x.id === id);
+        const container = document.getElementById('live');
+
+        if (!c) {
+            container.innerHTML = `<div class="section"><div class="msg-box error">Cooler not found. Please return to the dashboard and choose a cooler.</div></div>`;
+            document.getElementById('pageTitle').textContent = 'Live View';
+            return;
+        }
+
+        const e = evaluateCooler(c);
+        const hasAlarm = e.activeAlarms.length > 0;
+
+        document.title = `Paani Pahra : ${c.id} Live View`;
+        document.getElementById('pageTitle').textContent = c.id;
+        document.getElementById('pageSub').textContent = `${c.wing} · ${c.floor} · Updated ${stampLong(c.updatedAt)}`;
+
+        const alarmBlock = hasAlarm
+            ? `<div class="cc-alarms">
+                    <div class="cc-alarms-title">${e.activeAlarms.length} active alarm${e.activeAlarms.length > 1 ? 's' : ''}</div>
+                    <div class="cc-alarm-list">${e.activeAlarms.map(a => `<span class="cc-alarm-tag">${esc(a)}</span>`).join('')}</div>
+               </div>`
+            : `<div class="cc-ok">No active alarms</div>`;
+
+        container.innerHTML = `
+            <div class="live-grid">
+                <div class="section" style="margin-bottom:0">
+                    <div class="section-title" style="margin-bottom:0.6rem">Live feed</div>
+                    <div class="video-wrap">
+                        <iframe src="${esc(c.video)}" title="${esc(c.id)} live feed"
+                                allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <div class="section" style="margin-bottom:0">
+                    <div class="section-head">
+                        <div class="section-title">Status</div>
+                        <span class="cc-chip ${e.worst}">${CHIP_TEXT[e.worst]}</span>
+                    </div>
+
+                    ${alarmBlock}
+
+                    <div style="margin-top:0.75rem">
+                        <div class="kv-row"><span>Water level</span>${rowState(`${c.levelL} L <small style="font-weight:500;color:var(--muted)">(${Math.round(e.pct)}% of ${c.capacityL} L)</small>`, e.levelState)}</div>
+                        <div class="kv-row"><span>Consumption</span>${rowState(`${c.consumptionL} L`, 'safe')}</div>
+                        <div class="kv-row"><span>RO TDS</span>${rowState(`${c.tdsPpm} ppm`, e.tdsState)}</div>
+                        <div class="kv-row"><span>Temperature</span>${rowState(`${c.tempC} °C`, e.tempState)}</div>
+                        <div class="kv-row"><span>Safety</span>${rowState(SAFETY_TEXT[e.safety], e.safety)}</div>
+                        <div class="kv-row"><span>System working</span>${rowState(c.systemOk ? 'OK' : 'Fault', c.systemOk ? 'safe' : 'danger')}</div>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    render();
+</script>
+</body>
+</html>
