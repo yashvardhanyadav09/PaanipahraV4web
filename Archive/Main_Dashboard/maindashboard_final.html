@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaaniPahra : AI Based RO Water Mgt System - Dashboard</title>
+    <style>
+        /* ---------- Theme ---------- */
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #172e6e;
+            --primary-mid: #1d4ed8;
+            --primary-soft: #e8effc;
+            --primary-line: #c7d6f2;
+
+            --safe: #15803d;
+            --safe-soft: #dcfce7;
+            --warn: #b45309;
+            --danger: #b91c1c;
+            --danger-soft: #fee2e2;
+            --muted: #64748b;
+            --muted-soft: #e2e8f0;
+
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --border: #d9e1ee;
+            --text: #0f172a;
+            --text-2: #475569;
+
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---------- Top bar ---------- */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.85rem 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .brand { display: flex; align-items: center; gap: 0.7rem; }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.15);
+            display: grid;
+            place-items: center;
+            font-size: 1.1rem;
+        }
+
+        .brand-text { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; }
+
+        .brand-sub {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        .menu { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+
+        .menu a {
+            color: rgba(255, 255, 255, 0.92);
+            text-decoration: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: background 0.15s ease;
+        }
+
+        .menu a:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+        .menu a.active { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+        /* ---------- Page layout ---------- */
+        .page { max-width: 1240px; margin: 1.5rem auto 3rem; padding: 0 1.25rem; }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .page-head h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            color: var(--primary);
+            letter-spacing: -0.01em;
+        }
+
+        .page-head p {
+            margin: 0.25rem 0 0;
+            color: var(--text-2);
+            font-size: 0.92rem;
+        }
+
+        .updated {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-2);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--safe);
+            animation: ping 2s infinite;
+        }
+
+        @keyframes ping {
+            0% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.5); }
+            70% { box-shadow: 0 0 0 8px rgba(21, 128, 61, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0); }
+        }
+
+        /* ---------- Section cards ---------- */
+        .section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.25rem 1.35rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .section-title {
+            margin: 0 0 1rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 2fr;
+            gap: 1.1rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .safety-card {
+            border-radius: var(--radius);
+            padding: 1.4rem 1.5rem;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .safety-card.green { background: linear-gradient(135deg, #15803d, #22a35a); }
+        .safety-card.amber { background: linear-gradient(135deg, #b45309, #d97706); }
+        .safety-card.red   { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+
+        .safety-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .safety-value { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
+        .safety-note  { font-size: 0.88rem; opacity: 0.92; }
+
+        /* ---------- Alarms ---------- */
+        .alarm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .alarm {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 0.95rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: #fbfcfe;
+        }
+
+        .alarm.is-alert { border-color: #fca5a5; background: #fff7f7; }
+
+        .alarm-name {
+            font-size: 0.82rem;
+            color: var(--text-2);
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .badge {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .badge::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .badge.ok    { background: var(--safe-soft);   color: var(--safe); }
+        .badge.alert { background: var(--danger-soft); color: var(--danger); }
+
+        /* ---------- Water balance ---------- */
+        .balance-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 1.25rem 1.35rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .balance-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .balance-head .section-title { margin: 0; }
+
+        .status-pill {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+        }
+
+        .status-pill.ok      { background: var(--safe-soft);   color: var(--safe); }
+        .status-pill.short   { background: var(--danger-soft); color: var(--danger); }
+        .status-pill.pending { background: var(--muted-soft);  color: var(--text-2); }
+
+        .balance-figures {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .fig {
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            background: #f8fafd;
+            border: 1px solid #eef2f8;
+        }
+
+        .fig-label { display: block; font-size: 0.8rem; color: var(--text-2); font-weight: 500; }
+
+        .fig strong {
+            display: block;
+            font-size: 1.6rem;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+            margin-top: 0.15rem;
+        }
+
+        .fig strong small { font-size: 0.9rem; color: var(--text-2); margin-left: 0.2rem; }
+
+        .fig strong.muted { font-size: 1rem; color: var(--muted); padding: 0.35rem 0; }
+
+        .stack {
+            position: relative;
+            display: flex;
+            height: 18px;
+            border-radius: 999px;
+            background: var(--muted-soft);
+        }
+
+        .stack > div { height: 100%; transition: width 0.6s ease; }
+        .stack-used { background: var(--primary-mid); border-radius: 999px 0 0 999px; }
+        .stack-left { background: #bfdbfe; border-radius: 0 999px 999px 0; }
+
+        .stack-marker {
+            position: absolute;
+            top: -6px;
+            bottom: -6px;
+            width: 3px;
+            margin-left: -1px;
+            background: #d97706;
+            border-radius: 2px;
+        }
+
+        .stack-marker::after {
+            content: 'Predicted need';
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #b45309;
+            white-space: nowrap;
+        }
+
+        .stack-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.1rem;
+            margin-top: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--text-2);
+        }
+
+        .stack-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+        .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+        .dot.used { background: var(--primary-mid); }
+        .dot.left { background: #bfdbfe; }
+        .dot.need { background: #d97706; }
+
+        .balance-msg {
+            margin: 1rem 0 0;
+            padding: 0.7rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .balance-msg.ok      { background: var(--safe-soft);   color: #14532d; }
+        .balance-msg.short   { background: var(--danger-soft); color: #7f1d1d; }
+        .balance-msg.pending { background: #f1f5f9;            color: var(--text-2); }
+
+        /* ---------- Tanks ---------- */
+        .tank-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-line);
+            border-radius: 10px;
+            padding: 0.9rem 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tank-summary strong { font-size: 1.35rem; color: var(--primary); }
+        .tank-summary span   { font-size: 0.88rem; color: var(--text-2); }
+
+        .tanks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.9rem;
+        }
+
+        .tank {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            background: var(--surface);
+        }
+
+        .tank-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.6rem;
+        }
+
+        .tank-name { font-weight: 700; font-size: 0.92rem; }
+        .tank-pct  { font-weight: 800; font-size: 1.05rem; }
+        .tank-pct.safe   { color: var(--safe); }
+        .tank-pct.warn   { color: var(--warn); }
+        .tank-pct.danger { color: var(--danger); }
+
+        .bar {
+            height: 8px;
+            background: var(--muted-soft);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .bar > span { display: block; height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+        .fill-safe   { background: var(--safe); }
+        .fill-warn   { background: #d97706; }
+        .fill-danger { background: var(--danger); }
+
+        .tank-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-2);
+        }
+
+        /* ---------- Footer / states ---------- */
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .state { text-align: center; padding: 2rem; color: var(--text-2); }
+        .state.error { color: var(--danger); }
+
+        .skeleton {
+            background: linear-gradient(90deg, #eef2f8 25%, #f8fafc 50%, #eef2f8 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            border-radius: 10px;
+            min-height: 90px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            .balance-figures { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .top-bar { padding: 0.75rem 1rem; }
+            .page { padding: 0 0.75rem; }
+            .page-head h1 { font-size: 1.3rem; }
+            .section { padding: 1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-bar">
+    <div class="brand">
+        <div class="brand-logo">&#128167;</div>
+        <div>
+            <span class="brand-text">PaaniPahra</span>
+            <span class="brand-sub">AI Based RO Water Mgt System</span>
+        </div>
+    </div>
+    <nav class="menu">
+        <a href="maindashboard.html" class="active">Dashboard</a>
+        <a href="aboutus.html">About Us</a>
+        <a href="weatherreport.html">Weather Report</a>
+    </nav>
+</header>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Main Dashboard</h1>
+            <p>AI Based RO Water System with Auto Adjustable Temp, Child Safe Environment &amp; Central Water Requirements Prediction</p>
+        </div>
+        <div class="updated" id="lastUpdated">
+            <span class="pulse-dot"></span>
+            <span>Connecting...</span>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <div class="skeleton"></div>
+    </div>
+
+    <p class="footer">Data refreshes automatically every 30 seconds.</p>
+</main>
+
+<script>
+    /* =========================================================
+       DATA LAYER
+       Currently returns sample data. When the database is ready,
+       replace the body with a real request, for example:
+
+       const res = await fetch('/api/dashboard');
+       if (!res.ok) throw new Error('Server error ' + res.status);
+       return await res.json();
+
+       Keep the same object shape so the rendering code needs no change.
+       ========================================================= */
+    async function fetchDashboardData() {
+        return {
+            overallSafety: 'Green',                 // 'Green' | 'Amber' | 'Red'
+            alarms: {
+                waterLevel:   false,                // true = alarm active
+                tankLevels:   false,
+                coolerLevel:  false,
+                spillage:     false,
+                misuse:       false,
+                overcrowding: false,
+                choke:        false
+            },
+            totalWaterLitres:     2000,             // water available in tanks
+            consumptionLitres:    100,              // used since consumptionSince
+            consumptionSince:     '07:00 AM',
+            predictedRequirement: 1200,             // sample forecast for today (null = not yet predicted)
+            tanks: [
+                { name: 'Overhead Tank-1', water: 200, capacity: 400  },
+                { name: 'Overhead Tank-2', water: 120, capacity: 400  },
+                { name: 'Overhead Tank-3', water: 400, capacity: 2000 },
+                { name: 'Overhead Tank-4', water: 500, capacity: 1000 },
+                { name: 'Overhead Tank-5', water: 500, capacity: 1000 },
+                { name: 'Overhead Tank-6', water: 500, capacity: 1000 }
+            ],
+            updatedAt: new Date()
+        };
+    }
+
+    /* ---------- Helpers ---------- */
+    const REFRESH_MS = 30000;
+    const ALARM_LABELS = [
+        ['waterLevel',   'Water Level Alarm'],
+        ['tankLevels',   'Tank Water Levels'],
+        ['coolerLevel',  'Coolers Water Level'],
+        ['spillage',     'Water Spillage Alarm'],
+        ['misuse',       'Water Misuse'],
+        ['overcrowding', 'Overcrowding'],
+        ['choke',        'Choke Alarm']
+    ];
+
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function esc(value) {
+        return String(value).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function fmt(n) {
+        return Number(n).toLocaleString('en-IN');
+    }
+
+    // Compact stamp, e.g. "03 Dec 2026, 14:05"
+    function formatStamp(date) {
+        const dd = String(date.getDate()).padStart(2, '0');
+        const mm = MONTHS[date.getMonth()];
+        const yy = date.getFullYear();
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mi = String(date.getMinutes()).padStart(2, '0');
+        return `${dd} ${mm} ${yy}, ${hh}:${mi}`;
+    }
+
+    function levelClass(pct) {
+        if (pct >= 50) return 'safe';
+        if (pct >= 25) return 'warn';
+        return 'danger';
+    }
+
+    function safetyClass(status) {
+        const s = String(status).toLowerCase();
+        if (s === 'red') return 'red';
+        if (s === 'amber') return 'amber';
+        return 'green';
+    }
+
+    /* ---------- Rendering ---------- */
+    function renderDashboard(d) {
+        const safety = safetyClass(d.overallSafety);
+
+        const alarmCards = ALARM_LABELS.map(([key, label]) => {
+            const active = !!d.alarms[key];
+            return `
+                <div class="alarm ${active ? 'is-alert' : ''}">
+                    <div class="alarm-name">${esc(label)}</div>
+                    <span class="badge ${active ? 'alert' : 'ok'}">${active ? 'Alarm' : 'No'}</span>
+                </div>`;
+        }).join('');
+
+        /* ----- Water balance logic ----- */
+        const total     = d.totalWaterLitres;
+        const used      = d.consumptionLitres;
+        const remaining = Math.max(0, total - used);
+        const hasPred   = d.predictedRequirement != null;
+        const need      = hasPred ? d.predictedRequirement : null;
+        const usedPct   = total ? Math.min(100, (used / total) * 100) : 0;
+        const needPct   = hasPred && total ? Math.min(100, (need / total) * 100) : null;
+        const stillNeeded = hasPred ? Math.max(0, need - used) : null;
+
+        let balanceState, balanceLabel, balanceMsg;
+        if (!hasPred) {
+            balanceState = 'pending';
+            balanceLabel = 'Forecast pending';
+            balanceMsg   = `${fmt(remaining)} L remains in the tanks. A requirement forecast for today has not been produced yet.`;
+        } else if (remaining >= stillNeeded) {
+            const spare = remaining - stillNeeded;
+            balanceState = 'ok';
+            balanceLabel = 'Sufficient';
+            balanceMsg   = `Remaining water covers today's rest of demand (${fmt(stillNeeded)} L) with ${fmt(spare)} L to spare.`;
+        } else {
+            const gap = stillNeeded - remaining;
+            balanceState = 'short';
+            balanceLabel = 'Shortfall expected';
+            balanceMsg   = `Expected shortfall of ${fmt(gap)} L before end of day. Plan a refill or reduce usage.`;
+        }
+
+        const predFig = hasPred
+            ? `<strong>${fmt(need)}<small>L</small></strong>`
+            : `<strong class="muted">Not yet predicted</strong>`;
+
+        const marker = needPct !== null
+            ? `<div class="stack-marker" style="left:${needPct}%"></div>`
+            : '';
+
+        const balanceCard = `
+            <div class="balance-card">
+                <div class="balance-head">
+                    <div class="section-title">Today's Water Balance</div>
+                    <span class="status-pill ${balanceState}">${balanceLabel}</span>
+                </div>
+
+                <div class="balance-figures">
+                    <div class="fig">
+                        <span class="fig-label">Available in tanks</span>
+                        <strong>${fmt(total)}<small>L</small></strong>
+                    </div>
+                    <div class="fig">
+                        <span class="fig-label">Used since ${esc(d.consumptionSince)}</span>
+                        <strong>${fmt(used)}<small>L</small></strong>
+                    </div>
+                    <div class="fig">
+                        <span class="fig-label">Predicted requirement today</span>
+                        ${predFig}
+                    </div>
+                </div>
+
+                <div class="stack" title="Used vs remaining water">
+                    <div class="stack-used" style="width:${usedPct}%"></div>
+                    <div class="stack-left" style="width:${100 - usedPct}%"></div>
+                    ${marker}
+                </div>
+
+                <div class="stack-legend">
+                    <span><i class="dot used"></i>Used ${fmt(used)} L</span>
+                    <span><i class="dot left"></i>Remaining ${fmt(remaining)} L</span>
+                    ${hasPred ? `<span><i class="dot need"></i>Predicted need ${fmt(need)} L</span>` : ''}
+                </div>
+
+                <p class="balance-msg ${balanceState}">${balanceMsg}</p>
+            </div>`;
+
+        /* ----- Tanks ----- */
+        const tankTotal = d.tanks.reduce((s, t) => s + t.water, 0);
+        const tankCards = d.tanks.map(t => {
+            const pct = Math.min(100, Math.round((t.water / t.capacity) * 100));
+            const cls = levelClass(pct);
+            return `
+                <div class="tank">
+                    <div class="tank-head">
+                        <span class="tank-name">${esc(t.name)}</span>
+                        <span class="tank-pct ${cls}">${pct}%</span>
+                    </div>
+                    <div class="bar"><span class="fill-${cls === 'safe' ? 'safe' : cls === 'warn' ? 'warn' : 'danger'}" style="width:${pct}%"></span></div>
+                    <div class="tank-meta">
+                        <span>${fmt(t.water)} L</span>
+                        <span>of ${fmt(t.capacity)} L</span>
+                    </div>
+                </div>`;
+        }).join('');
+
+        document.getElementById('dashboard').innerHTML = `
+            <div class="hero">
+                <div class="safety-card ${safety}">
+                    <div>
+                        <div class="safety-label">Overall Safety Indicator</div>
+                        <div class="safety-value">${esc(d.overallSafety)}</div>
+                    </div>
+                    <div class="safety-note">
+                        ${safety === 'green' ? 'All systems operating normally.' :
+                          safety === 'amber' ? 'Attention needed. Check active alarms.' :
+                          'Critical condition. Immediate action required.'}
+                    </div>
+                </div>
+
+                <div class="section" style="margin-bottom:0">
+                    <div class="section-title">Alarm Status</div>
+                    <div class="alarm-grid">${alarmCards}</div>
+                </div>
+            </div>
+
+            ${balanceCard}
+
+            <div class="section">
+                <div class="section-title">Overhead Tank Levels</div>
+                <div class="tank-summary">
+                    <div>
+                        <span>Total water available</span><br>
+                        <strong>${fmt(total)} L</strong>
+                    </div>
+                    <div>
+                        <span>Sum of individual tanks</span><br>
+                        <strong>${fmt(tankTotal)} L</strong>
+                    </div>
+                </div>
+                <div class="tanks">${tankCards}</div>
+            </div>
+        `;
+
+        document.getElementById('lastUpdated').innerHTML =
+            `<span class="pulse-dot"></span><span>Last updated ${formatStamp(d.updatedAt)}</span>`;
+    }
+
+    function renderError(message) {
+        document.getElementById('dashboard').innerHTML =
+            `<div class="section state error">${esc(message)}</div>`;
+    }
+
+    /* ---------- Load and refresh ---------- */
+    async function loadDashboard() {
+        try {
+            const data = await fetchDashboardData();
+            renderDashboard(data);
+        } catch (err) {
+            console.error('Dashboard load failed:', err);
+            renderError('Unable to load dashboard data. Retrying shortly.');
+        }
+    }
+
+    loadDashboard();
+    setInterval(loadDashboard, REFRESH_MS);
+</script>
+</body>
+</html>
