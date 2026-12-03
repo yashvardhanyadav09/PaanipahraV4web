@@ -90,21 +90,21 @@
             ],
             coolers: [
                 { id: 'Location01A', wing: 'Left Wing',  floor: 'G-Floor',      levelL: 7.3,  consumptionL: 0,  tdsPpm: 145, tempC: 12.3, systemOk: true,
-                  flags: { spillage: false, misuse: false, overcrowding: false, choke: false } },
+                  flags: { spillage: false, misuse: false, overcrowding: false, Chaos: false } },
                 { id: 'Location02A', wing: 'Right Wing', floor: 'G-Floor',      levelL: 25,   consumptionL: 4,  tdsPpm: 138, tempC: 19,   systemOk: true,
-                  flags: { spillage: false, misuse: false, overcrowding: false, choke: false } },
+                  flags: { spillage: false, misuse: false, overcrowding: false, Chaos: false } },
                 { id: 'Location01B', wing: 'Left Wing',  floor: 'First Floor',  levelL: 20,   consumptionL: 3,  tdsPpm: 152, tempC: 21,   systemOk: true,
-                  flags: { spillage: false, misuse: false, overcrowding: false, choke: false } },
+                  flags: { spillage: false, misuse: false, overcrowding: false, Chaos: false } },
                 { id: 'Location02B', wing: 'Right Wing', floor: 'First Floor',  levelL: 23,   consumptionL: 2,  tdsPpm: 141, tempC: 20,   systemOk: true,
-                  flags: { spillage: false, misuse: false, overcrowding: false, choke: false } },
+                  flags: { spillage: false, misuse: false, overcrowding: false, Chaos: false } },
                 { id: 'Location01C', wing: 'Left Wing',  floor: 'Second Floor', levelL: 20,   consumptionL: 5,  tdsPpm: 149, tempC: 22,   systemOk: true,
-                  flags: { spillage: false, misuse: false, overcrowding: false, choke: false } },
+                  flags: { spillage: false, misuse: false, overcrowding: false, Chaos: false } },
                 { id: 'Location02C', wing: 'Right Wing', floor: 'Second Floor', levelL: 3.1,  consumptionL: 12, tdsPpm: 320, tempC: 31.5, systemOk: true,
-                  flags: { spillage: false, misuse: true,  overcrowding: false, choke: false } },
+                  flags: { spillage: false, misuse: true,  overcrowding: false, Chaos: false } },
                 { id: 'Location01D', wing: 'Left Wing',  floor: 'Third Floor',  levelL: 19,   consumptionL: 1,  tdsPpm: 147, tempC: 21,   systemOk: true,
-                  flags: { spillage: false, misuse: false, overcrowding: false, choke: false } },
+                  flags: { spillage: false, misuse: false, overcrowding: false, Chaos: false } },
                 { id: 'Location02D', wing: 'Right Wing', floor: 'Third Floor',  levelL: 17.5, consumptionL: 2,  tdsPpm: 143, tempC: 27,   systemOk: true,
-                  flags: { spillage: false, misuse: false, overcrowding: false, choke: false } }
+                  flags: { spillage: false, misuse: false, overcrowding: false, Chaos: false } }
             ].map(c => ({ ...c, capacityL: CONFIG.defaultCapacityL, updatedAt: new Date(2026, 10, 16, 21, 35) }))
         };
     }
@@ -149,7 +149,7 @@
         ['spillage',     'Water spillage'],
         ['misuse',       'Water misuse'],
         ['overcrowding', 'Overcrowding'],
-        ['choke',        'Choke']
+        ['Chaos',        'Chaos']
     ];
 
     function evaluateCooler(c) {
@@ -171,7 +171,7 @@
             spillage:     !!c.flags.spillage,
             misuse:       !!c.flags.misuse,
             overcrowding: !!c.flags.overcrowding,
-            choke:        !!c.flags.choke
+            Chaos:        !!c.flags.Chaos
         };
         const activeAlarms = ALARM_DEFS.filter(([k]) => alarms[k]).map(([, label]) => label);
 
@@ -322,7 +322,7 @@
             { name: 'Water spillage',         count: alarmCount('spillage') },
             { name: 'Water misuse',           count: alarmCount('misuse') },
             { name: 'Overcrowding',           count: alarmCount('overcrowding') },
-            { name: 'Choke',                  count: alarmCount('choke') }
+            { name: 'Chaos',                  count: alarmCount('Chaos') }
         ].map(t => {
             const on = t.count > 0;
             return `
