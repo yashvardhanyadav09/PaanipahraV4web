@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paani Pahra : AI Based RO Water Mgt System - System Simulator</title>
+    <link rel="icon" href="favicon.ico?v=2" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="simulator.css">
+</head>
+<body>
+
+<header class="top-bar">
+    <div class="brand">
+        <div class="brand-logo">&#128167;</div>
+        <div>
+            <span class="brand-text">Paani Pahra</span>
+            <span class="brand-sub">AI Based RO Water Mgt System</span>
+        </div>
+    </div>
+    <nav class="menu">
+        <a href="maindashboard.html">Dashboard</a>
+        <a href="simulator.html" class="active">System Simulator</a>
+        <a href="aboutus.html">About Us</a>
+        <a href="weatherreport.html">Weather Report</a>
+    </nav>
+</header>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>System Simulator</h1>
+            <p>Water flow, sensor data and backend control, shown live over the actual system diagram (simulated data)</p>
+        </div>
+        <div class="updated">
+            <span class="pulse-dot"></span>
+            <span>Simulation running</span>
+        </div>
+    </div>
+
+    <div class="sm-grid">
+        <section class="sm-panel">
+            <h2>System diagram - animated</h2>
+            <div class="sm-legend">
+                <span><b style="background:#2b7fc4"></b>Water flow</span>
+                <span><b style="background:#0891b2"></b>Sensor data</span>
+                <span><b style="background:var(--safe-bright)"></b>Device ON</span>
+                <span><b style="background:var(--danger-bright)"></b>Device OFF</span>
+            </div>
+            <div class="sm-photo">
+                <img src="simulator-diagram.jpg" alt="Paani Pahra system diagram">
+                <svg class="sm-ov sm-ro-off" id="smSvg" viewBox="0 0 1270 952" preserveAspectRatio="xMidYMid meet"></svg>
+                <div class="sm-badge" style="left:74%;top:16.6%">Depth <span class="sm-v" id="bTankDepth"></span></div>
+                <div class="sm-badge" style="left:83.9%;top:34.7%">Tank out <span class="sm-v" id="bTankFlow"></span></div>
+                <div class="sm-badge" style="left:7.9%;top:28.4%">Flow <span class="sm-v" id="bROFlow"></span></div>
+                <div class="sm-badge" style="left:18.5%;top:41.2%">TDS <span class="sm-v" id="bTDS"></span></div>
+                <div class="sm-badge" style="left:41.7%;top:51.2%">Level <span class="sm-v" id="bCoolDepth"></span></div>
+                <div class="sm-badge" style="left:33%;top:73.5%">Temp <span class="sm-v" id="bTemp"></span></div>
+                <div class="sm-badge sm-pill sm-off" id="roPill" style="left:26%;top:41.2%">RO OFF</div>
+                <div class="sm-badge sm-pill sm-off" id="coolPill" style="left:29.1%;top:60.9%">COOLER OFF</div>
+            </div>
+            <div class="sm-alert" id="roAlert">Post-RO TDS is high. RO is held OFF by the interlock.</div>
+            <div class="sm-alert" id="tankAlert">Source tank is low. RO draw is paused.</div>
+        </section>
+
+        <section class="sm-panel">
+            <h2>Device control</h2>
+            <div class="sm-devs">
+                <div class="sm-dev sm-off" id="roDev">
+                    <div class="sm-dh"><i class="sm-dot"></i><span class="sm-dn">RO unit</span><span class="sm-ds sm-mono" id="roTxt">OFF</span></div>
+                    <div class="sm-db"><button class="sm-sw" id="roBtn">Switch ON</button><button class="sm-chip" id="roMode">AUTO</button></div>
+                </div>
+                <div class="sm-dev sm-off" id="coolDev">
+                    <div class="sm-dh"><i class="sm-dot"></i><span class="sm-dn">Water cooler</span><span class="sm-ds sm-mono" id="coolTxt">OFF</span></div>
+                    <div class="sm-db"><button class="sm-sw" id="coolBtn">Switch ON</button><button class="sm-chip" id="coolMode">AUTO</button></div>
+                </div>
+            </div>
+
+            <h2 class="sm-grp">Cooler sensors</h2>
+            <div class="sm-sensors">
+                <div class="sm-sensor"><div class="sm-name">Reservoir level (1)</div><div class="sm-val sm-mono" id="valCoolDepth"></div></div>
+                <div class="sm-sensor" id="tempCard"><div class="sm-name">Water temp (4)</div><div class="sm-val sm-mono" id="valTemp"></div><div class="sm-rng">Target range 10-15 &deg;C</div></div>
+                <div class="sm-sensor"><div class="sm-name">Post-RO flow (2)</div><div class="sm-val sm-mono" id="valROFlow"></div></div>
+                <div class="sm-sensor"><div class="sm-name">Post-RO TDS (3)</div><div class="sm-val sm-mono" id="valTDS"></div></div>
+            </div>
+
+            <h2 class="sm-grp">Tank sensors</h2>
+            <div class="sm-sensors">
+                <div class="sm-sensor"><div class="sm-name">Tank depth (1)</div><div class="sm-val sm-mono" id="valTankDepth"></div></div>
+                <div class="sm-sensor"><div class="sm-name">Tank outlet flow (2)</div><div class="sm-val sm-mono" id="valTankFlow"></div></div>
+            </div>
+
+            <div class="sm-controls">
+                <button class="sm-btn sm-primary" id="btnDraw">Draw water from tap</button>
+                <button class="sm-btn" id="btnRefill">Refill tank</button>
+            </div>
+
+            <h2 class="sm-grp">Backend decision log</h2>
+            <ul class="sm-log" id="smLog"></ul>
+        </section>
+    </div>
+
+    <p class="footer">Simulated values only. This page does not read from the live API.</p>
+</main>
+
+<script src="simulator.js"></script>
+</body>
+</html>

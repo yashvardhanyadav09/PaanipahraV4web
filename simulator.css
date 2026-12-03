@@ -1,0 +1,81 @@
+/* simulator.css - System Simulator page. Uses the colour tokens from dashboard.css.
+   All class names start with sm- so they cannot clash with dashboard.css. */
+.sm-mono { font-family: ui-monospace, 'JetBrains Mono', Consolas, 'Courier New', monospace; }
+.sm-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 980px) { .sm-grid { grid-template-columns: 1fr; } }
+
+.sm-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; box-shadow: var(--shadow-sm); }
+.sm-panel h2 { margin: 0 0 0.6rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.sm-panel h2.sm-grp { margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.sm-panel h2.sm-grp::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+.sm-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.72rem; color: var(--text-2); margin-bottom: 0.6rem; }
+.sm-legend b { display: inline-block; width: 20px; height: 5px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
+
+.sm-photo { position: relative; width: 100%; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); background: #fff; }
+.sm-photo img { width: 100%; height: auto; display: block; }
+.sm-ov { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* plumbing, sensor lines and device wiring */
+.sm-fl { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sm-pipe { stroke: #1d6fb8; stroke-width: 13; opacity: 0.9; }
+.sm-water { stroke: #c4e8ff; stroke-width: 6; stroke-dasharray: 12 8; }
+.sm-d { stroke: #0891b2; stroke-width: 7; stroke-dasharray: 11 9; opacity: 0.92; }
+.sm-pwr { stroke-width: 9; }
+.sm-ctrl { stroke-width: 6; stroke-dasharray: 11 9; }
+.sm-fl.sm-on { stroke: var(--safe-bright); stroke-dasharray: 12 8; }
+.sm-fl.sm-off { stroke: var(--danger-bright); animation: none !important; }
+.sm-pwr.sm-off { stroke-dasharray: none; }
+.sm-ctrl.sm-off { stroke-dasharray: 11 9; }
+.sm-water, .sm-d, .sm-fl.sm-on { animation: smDash 0.6s linear infinite; }
+.sm-ro-off .sm-w { opacity: 0.3; }
+.sm-ro-off .sm-water { animation: none; }
+@keyframes smDash { to { stroke-dashoffset: -20; } }
+@media (prefers-reduced-motion: reduce) { .sm-water, .sm-d, .sm-fl.sm-on { animation: none; } }
+
+/* labels on the diagram */
+.sm-badge { position: absolute; transform: translate(-50%, -50%); background: rgba(255, 255, 255, 0.95); border: 1px solid var(--primary-line); border-radius: 7px; padding: 2px 7px; font-size: 10.5px; white-space: nowrap; pointer-events: none; color: var(--text); box-shadow: var(--shadow-sm); }
+.sm-v { font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--primary-mid); }
+.sm-pill { font-weight: 700; font-size: 11px; border-width: 2px; }
+.sm-pill.sm-on { border-color: var(--safe-bright); color: var(--safe); background: var(--safe-soft); }
+.sm-pill.sm-off { border-color: var(--danger-bright); color: var(--danger); background: var(--danger-soft); }
+
+/* device cards */
+.sm-devs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+@media (max-width: 420px) { .sm-devs { grid-template-columns: 1fr; } }
+.sm-dev { background: var(--danger-soft); border: 2px solid var(--danger-bright); border-radius: var(--radius); padding: 0.7rem; }
+.sm-dev.sm-on { background: var(--safe-soft); border-color: var(--safe-bright); }
+.sm-dh { display: flex; align-items: center; gap: 0.5rem; }
+.sm-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--danger-bright); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2); }
+.sm-dev.sm-on .sm-dot { background: var(--safe-bright); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+.sm-dn { flex: 1; font-size: 0.8rem; color: var(--text-2); font-weight: 600; }
+.sm-ds { font-weight: 700; color: var(--danger); }
+.sm-dev.sm-on .sm-ds { color: var(--safe); }
+.sm-db { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
+
+.sm-sw, .sm-chip, .sm-btn { font: inherit; font-weight: 600; font-size: 0.8rem; border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.sm-sw:active, .sm-chip:active, .sm-btn:active { transform: scale(0.97); }
+.sm-btn:disabled { opacity: 0.5; cursor: default; }
+.sm-sw { flex: 1; background: var(--danger-bright); border-color: var(--danger); color: #fff; }
+.sm-dev.sm-on .sm-sw { background: var(--safe-bright); border-color: var(--safe); }
+.sm-chip { font-size: 0.7rem; color: var(--primary-mid); border-color: var(--primary-line); background: var(--primary-soft); }
+.sm-chip.sm-man { color: var(--warn); border-color: var(--warn-bright); background: var(--warn-soft); }
+.sm-primary { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+
+/* sensor cards */
+.sm-sensors { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+.sm-sensor { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 0.75rem; }
+.sm-name { font-size: 0.7rem; color: var(--text-2); }
+.sm-val { font-size: 1.3rem; font-weight: 600; margin-top: 2px; color: var(--text); }
+.sm-unit { font-size: 0.66rem; color: var(--muted); margin-left: 3px; font-weight: 400; }
+.sm-rng { font-size: 0.64rem; color: var(--muted); }
+.sm-sensor.sm-warn { border-color: var(--warn-bright); background: var(--warn-soft); }
+.sm-sensor.sm-warn .sm-val { color: var(--warn); }
+
+.sm-controls { display: flex; gap: 0.6rem; margin-top: 0.9rem; flex-wrap: wrap; }
+.sm-log { list-style: none; margin: 0.4rem 0 0; padding: 0; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column-reverse; gap: 0.35rem; }
+.sm-log li { font-size: 0.74rem; color: var(--text-2); border-left: 3px solid var(--primary-line); padding: 2px 0 2px 0.6rem; }
+.sm-log li.sm-c { border-left-color: var(--warn-bright); }
+.sm-log li.sm-w { border-left-color: var(--danger-bright); }
+.sm-log .sm-t { color: var(--muted); margin-right: 0.4rem; }
+.sm-alert { display: none; background: var(--danger-soft); border: 1px solid var(--danger-bright); color: var(--danger); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; font-size: 0.78rem; margin-top: 0.7rem; }
