@@ -38,6 +38,74 @@
         else { const e = mk('sm-' + c, p); if (dev) devEls[dev].push(e); }
     });
 
+    /* Reservoir gauges, drawn in empty areas beside the pictures so the diagram stays visible.
+       Tank: horizontal bar, fill colour = water level (green > 50%, amber 25-50%, red < 25%).
+       Cooler: vertical bar, fill height = water level, fill colour = water temperature (blue cold to red hot). */
+    const TEMP_STOPS = [[5, [29, 78, 216]], [10, [56, 163, 240]], [15, [94, 201, 214]], [22, [242, 181, 68]], [30, [220, 38, 38]]];
+    function tempColor(t) {
+        const a = TEMP_STOPS;
+        if (t <= a[0][0]) return 'rgb(' + a[0][1].join(',') + ')';
+        for (let i = 1; i < a.length; i++) {
+            if (t <= a[i][0]) {
+                const k = (t - a[i - 1][0]) / (a[i][0] - a[i - 1][0]);
+                return 'rgb(' + a[i][1].map((v, j) => Math.round(a[i - 1][1][j] + (v - a[i - 1][1][j]) * k)).join(',') + ')';
+            }
+        }
+        return 'rgb(' + a[a.length - 1][1].join(',') + ')';
+    }
+    function levelColor(p) { return p < 25 ? '#dc2626' : p < 50 ? '#d97706' : '#16a34a'; }
+    function sv(tag, attrs) {
+        const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        svg.appendChild(e);
+        return e;
+    }
+    const TG = { x: 1048, y: 375, w: 184, h: 26 };    // tank gauge (inner area)
+    const CG = { x: 538, y: 708, w: 50, h: 144 };     // cooler gauge (inner area)
+    const defs = sv('defs', {});
+    const grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+    grad.setAttribute('id', 'smTempGrad'); grad.setAttribute('x1', '0'); grad.setAttribute('y1', '0');
+    grad.setAttribute('x2', '0'); grad.setAttribute('y2', '1');
+    TEMP_STOPS.slice().reverse().forEach(([tv, c]) => {
+        const st = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        st.setAttribute('offset', ((30 - tv) / 25).toFixed(3));
+        st.setAttribute('stop-color', 'rgb(' + c.join(',') + ')');
+        grad.appendChild(st);
+    });
+    defs.appendChild(grad);
+
+    const tankFrame = sv('rect', { class: 'sm-gframe', x: TG.x - 3, y: TG.y - 3, width: TG.w + 6, height: TG.h + 6, rx: 6 });
+    const tankFill = sv('rect', { class: 'sm-gfill', x: TG.x, y: TG.y, width: 0, height: TG.h, rx: 3 });
+    [25, 50, 75].forEach(p => sv('line', { class: 'sm-gtick', x1: TG.x + TG.w * p / 100, y1: TG.y, x2: TG.x + TG.w * p / 100, y2: TG.y + 8 }));
+    const tankTxt = sv('text', { class: 'sm-gtext', x: TG.x + TG.w / 2, y: TG.y + TG.h + 32, 'text-anchor': 'middle' });
+
+    const coolFrame = sv('rect', { class: 'sm-gframe', x: CG.x - 3, y: CG.y - 3, width: CG.w + 6, height: CG.h + 6, rx: 6 });
+    const coolFill = sv('rect', { class: 'sm-gfill', x: CG.x, y: CG.y + CG.h, width: CG.w, height: 0, rx: 3 });
+    [25, 50, 75].forEach(p => sv('line', { class: 'sm-gtick', x1: CG.x, y1: CG.y + CG.h * (1 - p / 100), x2: CG.x + 10, y2: CG.y + CG.h * (1 - p / 100) }));
+    sv('rect', { class: 'sm-gscale', x: 598, y: CG.y, width: 10, height: CG.h, rx: 3, fill: 'url(#smTempGrad)' });
+    const marker = sv('polygon', { class: 'sm-gmark', points: '0,0' });
+    sv('text', { class: 'sm-gtext sm-gsmall', x: 624, y: CG.y + 12 }).textContent = 'Hot';
+    sv('text', { class: 'sm-gtext sm-gsmall', x: 624, y: CG.y + CG.h }).textContent = 'Cold';
+    const coolTxt1 = sv('text', { class: 'sm-gtext', x: CG.x + CG.w / 2 + 12, y: CG.y + CG.h + 30, 'text-anchor': 'middle' });
+    const coolTxt2 = sv('text', { class: 'sm-gtext', x: CG.x + CG.w / 2 + 12, y: CG.y + CG.h + 52, 'text-anchor': 'middle' });
+
+    function updateGauges() {
+        const tp = s.tankDepth, cp = s.coolDepth, tc = levelColor(tp);
+        tankFill.setAttribute('width', (TG.w * tp / 100).toFixed(1));
+        tankFill.setAttribute('fill', tc);
+        tankFrame.setAttribute('stroke', tc);
+        tankTxt.textContent = 'Source tank ' + tp.toFixed(0) + '%';
+        const fh = CG.h * cp / 100;
+        coolFill.setAttribute('y', (CG.y + CG.h - fh).toFixed(1));
+        coolFill.setAttribute('height', fh.toFixed(1));
+        coolFill.setAttribute('fill', tempColor(s.temp));
+        coolFrame.setAttribute('stroke', levelColor(cp));
+        coolTxt1.textContent = 'Cooler ' + cp.toFixed(0) + '%';
+        coolTxt2.textContent = s.temp.toFixed(1) + ' \u00B0C';
+        const my = CG.y + CG.h * (30 - Math.max(5, Math.min(30, s.temp))) / 25;
+        marker.setAttribute('points', '610,' + my.toFixed(1) + ' 620,' + (my - 6).toFixed(1) + ' 620,' + (my + 6).toFixed(1));
+    }
+
     /* log */
     const logEl = el('smLog');
     function addLog(msg, cls) {
@@ -90,6 +158,7 @@
             });
         });
         svg.setAttribute('class', 'sm-ov' + (s.roOn ? '' : ' sm-ro-off'));
+        updateGauges();
         el('tankAlert').style.display = s.tankDepth < 15 ? 'block' : 'none';
         el('roAlert').style.display = s.tds > 90 ? 'block' : 'none';
     }
