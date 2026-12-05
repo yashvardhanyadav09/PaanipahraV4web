@@ -27,6 +27,11 @@ function tankCardHtml(t) {
         </div>`;
 }
 
+// One compact status pill for the cooler or the RO: state + mode
+function ctlPill(label, on, mode) {
+    return `<span class="ctl ${on ? 'on' : 'off'}"><i></i>${esc(label)} ${on ? 'ON' : 'OFF'}<em>${esc(mode || 'AUTO')}</em></span>`;
+}
+
 function renderCoolerCard(c, e) {
     const alarmBlock = e.activeAlarms.length
         ? `<div class="cc-alarms">
@@ -36,9 +41,9 @@ function renderCoolerCard(c, e) {
         : `<div class="cc-ok">No active alarms</div>`;
 
     const target = num(c.targetTempC);
-    const control = `Cooler ${c.coolerOn ? 'ON' : 'OFF'} (${esc(c.coolerMode || 'AUTO')}) · `
-                  + `RO ${c.roOn ? 'ON' : 'OFF'} (${esc(c.roMode || 'AUTO')})`
-                  + (target !== null ? ` · target ${fmt(target, 1)} °C` : '');
+    const control = ctlPill('Cooler', c.coolerOn, c.coolerMode)
+                  + ctlPill('RO', c.roOn, c.roMode)
+                  + (target !== null ? `<span class="ctl-target">Target ${fmt(target, 1)} °C</span>` : '');
 
     return `
         <article class="cc-card state-${e.worst}">
@@ -82,11 +87,9 @@ function renderCoolerCard(c, e) {
                     <div class="cc-label">System working</div>
                     <div class="cc-value ${c.systemOk ? 'safe' : 'danger'}">${c.systemOk ? 'OK' : 'Fault'}</div>
                 </div>
-                <div class="cc-metric wide">
-                    <div class="cc-label">Cooler and RO</div>
-                    <div class="cc-value">${control}</div>
-                </div>
             </div>
+
+            <div class="cc-control">${control}</div>
 
             <footer class="cc-foot">
                 <a class="cc-btn" href="live.html?cooler=${encodeURIComponent(c.id)}">View live &rarr;</a>

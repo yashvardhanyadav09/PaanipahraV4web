@@ -747,3 +747,61 @@ body {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Cooler control strip (cooler and RO state) ---------- */
+.cc-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: 0.8rem;
+    margin-right: 0.8rem;
+}
+
+.ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    white-space: nowrap;
+}
+
+.ctl i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+
+.ctl.on {
+    color: var(--safe);
+    border-color: #86efac;
+    background: var(--safe-soft);
+}
+
+.ctl.on i { background: var(--safe-bright); }
+
+.ctl em {
+    font-style: normal;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 0.05rem 0.35rem;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--text-2);
+}
+
+.ctl-target {
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+}
