@@ -50,6 +50,7 @@ function renderCoolerCard(c, e) {
             <header class="cc-head">
                 <div>
                     <h3 class="cc-title">${esc(c.id)}</h3>
+                    ${c.location ? `<div class="cc-loc">${esc(c.location)}</div>` : ''}
                     <div class="cc-time">${esc(fmtUpdated(c.updatedAt))}</div>
                 </div>
                 <span class="cc-chip ${e.worst}">${CHIP_TEXT[e.worst]}</span>
@@ -106,6 +107,7 @@ function buildDashboard(d) {
     const tanks      = d.tanks || [];
     const tankTotal  = tanks.reduce((s, t) => s + (num(t.water) ?? 0), 0);
     const total      = num(d.totalWaterLitres) ?? tankTotal;
+    const capacityTotal = tanks.reduce((s, t) => s + (num(t.capacity) ?? 0), 0);
     const used       = num(d.consumptionLitres) ?? 0;
     const need       = num(d.predictedRequirement);     // null = not yet predicted
     const hasPred    = need !== null;
@@ -229,7 +231,7 @@ function buildDashboard(d) {
         <div class="section">
             <div class="section-title">Overhead Tank Levels</div>
             <div class="tank-summary">
-                <div><span>Total water available</span><strong>${fmt(total)} L</strong></div>
+                <div><span>Total water available</span><strong>${fmt(total)} L <small style="font-size:0.72rem;font-weight:500;color:var(--text-2)">of ${fmt(capacityTotal)} L</small></strong></div>
                 <div><span>Sum of individual tanks</span><strong>${fmt(tankTotal)} L</strong></div>
                 <div><span>Predicted requirement today</span><strong>${hasPred ? fmt(need) + ' L' : 'Not yet predicted'}</strong></div>
                 <div><span>Availability</span><strong style="color:${availColor}">${availText}</strong></div>

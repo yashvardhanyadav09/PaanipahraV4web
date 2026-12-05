@@ -534,6 +534,13 @@ body {
     color: #ffffff;
 }
 
+.cc-loc {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+
 .cc-time {
     display: block;
     margin-top: 0.15rem;
