@@ -49,8 +49,7 @@ function renderCoolerCard(c, e) {
         <article class="cc-card state-${e.worst}">
             <header class="cc-head">
                 <div>
-                    <h3 class="cc-title">${esc(c.id)}</h3>
-                    ${c.location ? `<div class="cc-loc">${esc(c.location)}</div>` : ''}
+                    <h3 class="cc-title">${esc(c.location ? `${c.location} (${c.id})` : c.id)}</h3>
                     <div class="cc-time">${esc(fmtUpdated(c.updatedAt))}</div>
                 </div>
                 <span class="cc-chip ${e.worst}">${CHIP_TEXT[e.worst]}</span>
