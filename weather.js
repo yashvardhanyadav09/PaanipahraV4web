@@ -1,96 +1,95 @@
-//-------------------------------------------------
-// This File is used for getting weather data
-//-------------------------------------------------
+/* =========================================================
+   weather.js : weather report (weatherreport.html)
+   Data from the API (database), not from a third-party key:
+     GET /api/weather/current   latest observation
+     GET /api/weather           daily forecast
+   ========================================================= */
 
-const API_KEY = '3373dadee2a0af594c7a19d5a768aaf2';
+const WEATHER_REFRESH_MS = 600000;   // 10 minutes
+const DAY_NAMES   = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// Weather for City Kharagpur
-const city = 'Kharagpur';
+let lastGoodHtml = '';
 
-// Coordinates of Kharagpur : Latitude: 22.3197° N Longitude: 87.3100° E 
-const lat = 22.3197;   // your latitude
-const lon = 87.3100;   // your longitude
-
-// loads todays Weather Data
-async function loadWeather()
-{
-  const url_today = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
-
-  const res = await fetch(url_today);
-  const data = await res.json();
-
-  // Pick values from JSON
-  const name = data.name;                    // City Name
-  const cityLat = data.coord.lat;            // Latitude
-  const cityLong = data.coord.lon;           // Longitude
-  const temp = data.main.temp;               // Temperature
-  const desc = data.weather[0].description;  // Text Description
-
-  // Update inner HTML / text on page
-  document.getElementById('cityName').textContent = name;
-  document.getElementById('cityLat').textContent  = cityLat;
-  document.getElementById('cityLong').textContent = cityLong;
-  document.getElementById('temp').textContent     = temp.toFixed(1);
-  document.getElementById('desc').textContent     = desc;
-  console.log (data)
-
+// 'YYYY-MM-DD' to a local date (noon avoids any day shift)
+function dateOnly(iso) {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    return new Date(y, m - 1, d, 12);
 }
 
+function statHtml(label, valueHtml) {
+    return `<div class="wx-stat"><span class="wx-stat-label">${esc(label)}</span><span class="wx-stat-value">${valueHtml}</span></div>`;
+}
 
-// Load next Three days weather data
-async function loadNext3Days() 
-{
-  const url_next3days =
-    `https://api.openweathermap.org/data/3.0/onecall?lat=${lat}&lon=${lon}` +
-    `&exclude=current,minutely,hourly,alerts&appid=${API_KEY}&units=metric`;
+function buildWeather(now, days) {
+    const cards = days.slice(0, 3).map(day => {
+        const dt = dateOnly(day.forecast_date);
+        const rain = num(day.rainfall_mm_expected);
+        return `
+            <div class="wx-day">
+                <div class="wx-day-head">
+                    <div>
+                        <div class="wx-day-name">${DAY_NAMES[dt.getDay()]}</div>
+                        <div class="wx-day-date">${dt.getDate()} ${MONTH_NAMES[dt.getMonth()]}</div>
+                    </div>
+                </div>
+                <div class="wx-day-desc">${esc(day.weather_description || '')}</div>
+                <div class="wx-range">
+                    <span class="wx-max">${fmt(day.max_temp_c)}°<small>max</small></span>
+                    <span class="wx-min">${fmt(day.min_temp_c)}°<small>min</small></span>
+                </div>
+                <div class="wx-rain">Chance of rain: ${fmt(day.rain_probability_pct)}%${rain ? ' · ' + fmt(rain, 1) + ' mm expected' : ''}</div>
+            </div>`;
+    }).join('');
 
-  const res3 = await fetch(url_next3days);
-  console.log("Status next3:", res3.status);
+    return `
+        <div class="wx-hero">
+            <div class="wx-main">
+                <div class="wx-place">${esc(SITE.placeName)}</div>
+                <div class="wx-row">
+                    <div class="wx-temp">${fmt(now.temperature_c, 1)}<small>°C</small></div>
+                </div>
+                <div class="wx-desc">${esc(now.weather_condition || '')}</div>
+            </div>
 
-  if (!res3.ok) {
-    const err = await res3.text();
-    console.error("OneCall error:", err);
-    let html = '<h3>Next 3 days</h3><ul>';
-    html += "<li>Error loading forecast (status " + res3.status + ").</li>";
-    for (let i = 1; i <= 3; i++) 
-    {
-        //const day = data3.daily[i];
-        //const date = new Date(day.dt * 1000);
-        //const tempDay = day.temp.day;
-        html += `<li> Dummy Data <b> Day ${i}:  ${25-i}°C</b></li>`;
+            <div class="section" style="margin-bottom:0">
+                <div class="section-title">Current conditions</div>
+                <div class="wx-grid">
+                    ${statHtml('Humidity', `${fmt(now.humidity_pct)}<small>%</small>`)}
+                    ${statHtml('Wind', `${fmt(now.wind_speed_kmh, 1)}<small>km/h</small>`)}
+                    ${statHtml('Cloud cover', `${fmt(now.cloud_cover_pct)}<small>%</small>`)}
+                    ${statHtml('Rainfall', `${fmt(now.rainfall_mm, 1)}<small>mm</small>`)}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">3-day outlook</div>
+            ${cards
+                ? `<div class="wx-days" style="margin-top:0.75rem">${cards}</div>`
+                : `<div class="msg-box" style="margin-top:0.75rem">Forecast not available right now.</div>`}
+        </div>`;
+}
+
+async function loadWeather() {
+    const box   = document.getElementById('weather');
+    const stamp = document.getElementById('wxUpdated');
+    try {
+        const [now, days] = await Promise.all([
+            apiGet('/api/weather/current'),
+            apiGet('/api/weather')
+        ]);
+        box.innerHTML = buildWeather(now, days);
+        lastGoodHtml = box.innerHTML;
+        stamp.innerHTML = `<span class="pulse-dot"></span><span>Observed ${esc(fmtStamp(now.observed_at) || '–')}</span>`;
+    } catch (err) {
+        console.error('Weather load failed:', err);
+        const heading = lastGoodHtml ? 'Weather update failed' : 'Weather could not be loaded';
+        const notice  = messageHtml('error', heading, err.message + ' Retrying automatically.');
+        box.innerHTML = lastGoodHtml ? notice + lastGoodHtml : notice;
+        stamp.innerHTML = '<span>Weather unavailable</span>';
     }
-    html += '</ul>';
-    document.getElementById('forecast').innerHTML = html;
-    return;
-  }
-
-  const data3 = await res3.json();
-  if (!data3.daily || data3.daily.length < 4) {
-    console.error("No daily data:", data3);
-    document.getElementById('forecast').innerHTML = "No daily forecast data.";
-    return;
-  }
-
-  let html = '<h3>Next 3 days</h3><ul>';
-  for (let i = 1; i <= 3; i++) {
-    const day = data3.daily[i];
-    const date = new Date(day.dt * 1000);
-    const tempDay = day.temp.day;
-    html += `<li>${date.toDateString()}: ${tempDay.toFixed(1)} °C</li>`;
-  }
-  html += '</ul>';
-  document.getElementById('forecast').innerHTML = html;
 }
 
-//-----------------------------------------
-//     Working code for Future Use
-//-----------------------------------------
-function fetchweatherdata() 
-{   
-    const url_today1 = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
-    fetch(url_today1)
-        .then(res => res.json())
-        .then(data => console.log(data));
-    //document.getElementById("container").innerHTML = data
-}
-
+loadWeather();
+setInterval(loadWeather, WEATHER_REFRESH_MS);
