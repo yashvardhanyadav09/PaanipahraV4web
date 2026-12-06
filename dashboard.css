@@ -556,6 +556,31 @@ body {
 .cc-chip.warn   { color: var(--warn); }
 .cc-chip.danger { color: var(--danger); }
 
+/* Online/Offline pill stacked above the alarm status chip (same width) */
+.cc-status {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    flex-shrink: 0;
+}
+
+.cc-status .cc-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+}
+
+.cc-sys i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.cc-sys.safe i   { background: var(--safe-bright); }
+.cc-sys.danger i { background: var(--danger-bright); }
+
 /* Body sections keep side spacing inside the full-width card */
 .cc-card > :not(.cc-head) { margin-left: 0.7rem; margin-right: 0.7rem; }
 

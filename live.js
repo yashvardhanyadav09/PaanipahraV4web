@@ -92,7 +92,7 @@ function renderValues(c) {
         </div>
         <div class="lv-band-right">
             <span class="lv-live-badge">LIVE</span>
-            <span class="cc-chip ${e.worst}">${CHIP_TEXT[e.worst]}</span>
+            ${statusStackHtml(c, e.worst)}
         </div>`;
 
     document.getElementById('lv-values').innerHTML = `
@@ -124,10 +124,6 @@ function renderValues(c) {
             <div class="cc-metric">
                 <div class="cc-label">Safety</div>
                 <div class="cc-value ${e.worst}">${SAFETY_TEXT[e.worst]}</div>
-            </div>
-            <div class="cc-metric wide">
-                <div class="cc-label">System working</div>
-                <div class="cc-value ${c.systemOk ? 'safe' : 'danger'}">${c.systemOk ? 'OK' : 'Fault'}</div>
             </div>
         </div>
 

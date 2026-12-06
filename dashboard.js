@@ -52,7 +52,7 @@ function renderCoolerCard(c, e) {
                     <h3 class="cc-title">${esc(c.location ? `${c.location} (${c.id})` : c.id)}</h3>
                     <div class="cc-time">${esc(fmtUpdated(c.updatedAt))}</div>
                 </div>
-                <span class="cc-chip ${e.worst}">${CHIP_TEXT[e.worst]}</span>
+                ${statusStackHtml(c, e.worst)}
             </header>
 
             ${alarmBlock}
@@ -82,10 +82,6 @@ function renderCoolerCard(c, e) {
                 <div class="cc-metric">
                     <div class="cc-label">Temperature</div>
                     <div class="cc-value ${e.tempState}">${fmt(c.tempC, 1)}<small>°C</small></div>
-                </div>
-                <div class="cc-metric wide">
-                    <div class="cc-label">System working</div>
-                    <div class="cc-value ${c.systemOk ? 'safe' : 'danger'}">${c.systemOk ? 'OK' : 'Fault'}</div>
                 </div>
             </div>
 

@@ -120,6 +120,20 @@ const WORST = ['safe', 'warn', 'danger'];
 const CHIP_TEXT   = { safe: 'Normal', warn: 'Attention', danger: 'Critical' };
 const SAFETY_TEXT = { safe: 'Green', warn: 'Amber', danger: 'Red' };
 
+// Header status: Online/Offline pill on top, alarm status chip below.
+// Used by the cooler cards (dashboard.js) and the Live page band (live.js).
+// systemOk = the cooler's controller sent data in the last 2 minutes.
+function statusStackHtml(c, worst) {
+    const online = !!c.systemOk;
+    const tip = online ? 'Controller sent data in the last 2 minutes'
+                       : 'No data from the controller for over 2 minutes';
+    return `
+        <div class="cc-status">
+            <span class="cc-chip cc-sys ${online ? 'safe' : 'danger'}" title="${tip}"><i></i>${online ? 'Online' : 'Offline'}</span>
+            <span class="cc-chip ${worst}">${CHIP_TEXT[worst]}</span>
+        </div>`;
+}
+
 function worstOf(states) {
     return states.reduce((a, b) => WORST.indexOf(b) > WORST.indexOf(a) ? b : a, 'safe');
 }
