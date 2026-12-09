@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paani Pahra : AI Based RO Water Mgt System - CCTV Vision</title>
+    <link rel="icon" href="favicon.ico?v=2" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="cctv.css">
+</head>
+<body>
+
+<header class="top-bar">
+    <div class="brand">
+        <div class="brand-logo">&#128167;</div>
+        <div>
+            <span class="brand-text">Paani Pahra</span>
+            <span class="brand-sub">AI Based RO Water Mgt System</span>
+        </div>
+    </div>
+    <nav class="menu">
+        <a href="maindashboard.html">Dashboard</a>
+        <a href="simulator.html">System Simulator</a>
+        <a href="cctv.html" class="active">CCTV Vision</a>
+        <a href="aboutus.html">About Us</a>
+        <a href="weatherreport.html">Weather Report</a>
+    </nav>
+</header>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>CCTV Vision Simulator</h1>
+            <p>Computer vision on the existing cooler CCTV camera: overcrowding, RO water misuse, floor spillage and tussles (scripted demonstration)</p>
+        </div>
+        <div class="updated">
+            <span class="pulse-dot"></span>
+            <span>Prototype &middot; scripted demo</span>
+        </div>
+    </div>
+
+    <div class="cv-grid" id="cvApp">
+        <section class="cv-panel">
+            <h2>CCTV view &middot; Cooler C-1A</h2>
+            <div class="video">
+                <svg id="ppScene" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simulated CCTV view of water cooler C-1A">
+                          <defs>
+                            <linearGradient id="ppSteel" x1="0" x2="1"><stop offset="0" stop-color="#cfd7df"/><stop offset=".45" stop-color="#eef2f5"/><stop offset="1" stop-color="#a7b1bc"/></linearGradient>
+                            <linearGradient id="ppWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6d8"/><stop offset="1" stop-color="#e2dac8"/></linearGradient>
+                            <linearGradient id="ppFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9bec6"/><stop offset="1" stop-color="#d3d7dd"/></linearGradient>
+                            <radialGradient id="ppVig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+                            <radialGradient id="ppWater" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#d8ecff" stop-opacity=".9"/><stop offset="1" stop-color="#5d9ad6" stop-opacity=".55"/></radialGradient>
+                            <pattern id="ppLines" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".07"/></pattern>
+                            <clipPath id="ppFloorClip"><rect x="0" y="300" width="960" height="240"/></clipPath>
+                          </defs>
+                
+                          <!-- ======= Drawn scene (replaced by a real photo if PHOTO_URL is set) ======= -->
+                          <g id="ppArt">
+                            <rect width="960" height="300" fill="url(#ppWall)"/>
+                            <rect y="235" width="960" height="65" fill="#cfc5ae"/>
+                            <rect y="233" width="960" height="4" fill="#b7ab90"/>
+                            <rect y="300" width="960" height="240" fill="url(#ppFloor)"/>
+                            <g clip-path="url(#ppFloorClip)" stroke="#a5abb4" stroke-width="1.4" id="ppTiles"></g>
+                            <!-- corridor pillar + door on right -->
+                            <rect x="790" y="0" width="70" height="300" fill="#ddd5c3"/><rect x="784" y="0" width="6" height="300" fill="#c7bda7"/>
+                            <rect x="880" y="40" width="80" height="260" fill="#6f5a43"/><rect x="886" y="46" width="68" height="250" fill="#8a7055"/><circle cx="896" cy="180" r="4" fill="#d9c08a"/>
+                            <!-- notice board -->
+                            <rect x="70" y="80" width="170" height="110" rx="4" fill="#fffaf0" stroke="#a9834c" stroke-width="5"/>
+                            <text x="155" y="118" text-anchor="middle" font-size="20" font-weight="800" fill="#1f6fd1" font-family="Arial">SAVE WATER</text>
+                            <text x="155" y="146" text-anchor="middle" font-size="18" font-weight="700" fill="#0b2a55" font-family="Arial">पानी बचाओ</text>
+                            <text x="155" y="172" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="Arial">Drink · Close the tap</text>
+                            <!-- RO unit -->
+                            <rect x="605" y="55" width="92" height="128" rx="8" fill="#2a64ad"/>
+                            <rect x="617" y="70" width="68" height="22" rx="3" fill="#0d2240"/>
+                            <text x="651" y="86" text-anchor="middle" font-size="12" fill="#5dff9a" font-family="monospace">TDS 62</text>
+                            <text x="651" y="130" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Arial">RO</text>
+                            <circle cx="630" cy="165" r="4" fill="#5dff9a"/><text x="640" y="169" font-size="10" fill="#cfe3ff" font-family="Arial">ON</text>
+                            <path d="M651 183 V205 H566" fill="none" stroke="#8b96a3" stroke-width="6"/>
+                            <!-- CCTV sticker -->
+                            <rect x="712" y="200" width="64" height="26" rx="3" fill="#ffd400"/><text x="744" y="217" text-anchor="middle" font-size="10" font-weight="800" fill="#111" font-family="Arial">CCTV ON</text>
+                            <!-- cooler -->
+                            <rect x="295" y="105" width="270" height="190" rx="6" fill="url(#ppSteel)" stroke="#8b96a3" stroke-width="2"/>
+                            <rect x="295" y="105" width="270" height="24" rx="6" fill="#b5bfca"/>
+                            <rect x="370" y="140" width="120" height="30" rx="3" fill="#0b2a55"/>
+                            <text x="430" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Arial">COOLER C-1A</text>
+                            <text x="430" y="188" text-anchor="middle" font-size="10" fill="#4c5a6c" font-family="Arial">RO drinking water · 120 L</text>
+                            <g id="ppTaps"></g>
+                            <rect x="305" y="255" width="250" height="14" rx="2" fill="#5b6470"/>
+                            <g stroke="#7d8793" stroke-width="2"><path d="M315 262 H545"/></g>
+                            <rect x="300" y="290" width="260" height="10" fill="#6b7480"/>
+                          </g>
+                          <image id="ppPhoto" x="0" y="0" width="960" height="540" preserveAspectRatio="xMidYMid slice" style="display:none"/>
+                
+                          <!-- detection zones -->
+                          <g id="ppZones" font-family="Arial" font-size="12" font-weight="700">
+                            <g class="zone" id="zTap"><polygon points="285,300 575,300 598,352 262,352" fill="#1f6fd1" fill-opacity=".10" stroke="#59a8ff" stroke-width="2" stroke-dasharray="7 5"/><text x="270" y="346" fill="#bfe0ff">TAP ZONE</text></g>
+                            <g class="zone" id="zQueue"><polygon points="262,352 598,352 770,525 110,525" fill="#ffd400" fill-opacity=".06" stroke="#ffd400" stroke-width="2" stroke-dasharray="7 5"/><text x="120" y="518" fill="#ffe680">QUEUE ZONE (limit 6)</text></g>
+                            <g class="zone" id="zFloor" opacity="0"><polygon points="245,300 615,300 665,425 195,425" fill="#00e0ff" fill-opacity=".08" stroke="#00e0ff" stroke-width="2" stroke-dasharray="4 4"/><text x="205" y="418" fill="#9ff3ff">FLOOR ZONE</text></g>
+                          </g>
+                
+                          <ellipse id="ppPuddle" cx="445" cy="372" rx="0" ry="0" fill="url(#ppWater)"/>
+                          <g id="ppPeople"></g>
+                          <g id="ppBoxes" font-family="Arial" font-size="12" font-weight="700"></g>
+                
+                          <!-- CCTV overlay -->
+                          <rect width="960" height="540" fill="url(#ppLines)" pointer-events="none"/>
+                          <rect class="scanbar" width="960" height="40" fill="#fff" opacity=".035"/>
+                          <rect width="960" height="540" fill="url(#ppVig)" pointer-events="none"/>
+                          <g font-family="Consolas,monospace" font-size="17" fill="#fff" style="paint-order:stroke" stroke="#000" stroke-width="3">
+                            <text x="18" y="30">CAM-01 · COOLER C-1A · BLOCK A</text>
+                            <text id="ppClock" x="942" y="30" text-anchor="end">--</text>
+                            <circle class="rec" cx="26" cy="52" r="7" fill="#ff2b2b" stroke="none"/><text x="40" y="58" font-size="14">REC</text>
+                            <text x="18" y="528" font-size="13" id="ppFps">PaaniPahra Vision · person-detector · 5 fps</text>
+                          </g>
+                        </svg>
+                <div class="banner" id="ppBanner"><span class="ic">&#9888;</span><span id="ppBannerText"></span></div>
+            </div>
+            <div class="controls">
+                <button class="primary" id="ppPlay">&#10074;&#10074; Pause</button>
+                <button id="ppPrev">&#9664; Prev</button>
+                <button id="ppNext">Next &#9654;</button>
+                <button id="ppZoneBtn" class="on">Zones</button>
+                <button id="ppSound">&#128263; Sound off</button>
+                <div class="steps" id="ppSteps"></div>
+            </div>
+            <h2 class="cv-grp">How the alarm is decided</h2>
+            <div class="logic" id="ppLogic"></div>
+        </section>
+
+        <section class="cv-panel">
+            <h2>Camera status</h2>
+            <div class="status" id="ppStatus"><span class="dot"></span><span id="ppStatusText">Starting&hellip;</span></div>
+            <div class="metrics">
+                <div class="m" id="mPeople"><small>People near cooler</small><b id="vPeople">0</b> <i>limit 6</i><div class="bar"><span></span></div></div>
+                <div class="m" id="mDwell"><small>Time at one tap</small><b id="vDwell">0</b> <i>s &middot; limit 25</i><div class="bar"><span></span></div></div>
+                <div class="m" id="mWet"><small>Wet floor area</small><b id="vWet">0</b> <i>% &middot; limit 8</i><div class="bar"><span></span></div></div>
+                <div class="m" id="mMotion"><small>Rough-motion score</small><b id="vMotion">0</b> <i>limit 0.70</i><div class="bar"><span></span></div></div>
+            </div>
+
+            <h2 class="cv-grp">Alarm log <span class="chip" id="ppCount">0</span></h2>
+            <ul class="log" id="ppLog"><li class="empty">No alarms yet.</li></ul>
+
+            <h2 class="cv-grp">Assumptions used</h2>
+            <ul class="assume">
+                <li>The camera is the school's existing CCTV over cooler C-1A; frames are analysed 5 times a second.</li>
+                <li>Overcrowding: more than 6 students near one 4-tap cooler for 30 s.</li>
+                <li>Misuse: one tap occupied more than 25 s (a normal drink takes about 8 s) with hands raised to the face, at roughly 5 L/min flow.</li>
+                <li>Spillage: more than 8% of the floor zone looks wet compared with a clean reference frame.</li>
+                <li>Tussle: two students closer than 0.5 m with a rough-motion score above 0.70 for 3 s.</li>
+                <li>No faces are stored; only counts, times and a blurred snapshot go to the dashboard.</li>
+            </ul>
+        </section>
+    </div>
+
+    <p class="footer">Scripted prototype: the scene and alarms show how the system will work. Thresholds are design assumptions. This page does not read from the live API.</p>
+</main>
+
+<script src="cctv.js"></script>
+</body>
+</html>

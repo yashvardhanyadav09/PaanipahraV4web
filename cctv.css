@@ -1,0 +1,95 @@
+/* cctv.css - CCTV Vision Simulator page. Uses the colour tokens from dashboard.css.
+   Layout classes start with cv-; everything else is scoped under #cvApp so it cannot clash. */
+.page { max-width: 1480px; }
+
+.cv-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 0.8rem; align-items: start; }
+@media (max-width: 980px) { .cv-grid { grid-template-columns: 1fr; } }
+
+.cv-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem; box-shadow: var(--shadow-sm); min-width: 0; }
+.cv-panel h2 { margin: 0 0 0.45rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+.cv-panel h2.cv-grp { margin-top: 0.8rem; }
+.cv-panel h2.cv-grp::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* ---------- CCTV view ---------- */
+#cvApp .video { position: relative; overflow: hidden; border-radius: var(--radius-sm); background: #000; border: 1px solid var(--primary-dark); }
+#cvApp .video svg { display: block; width: 100%; height: auto; }
+#cvApp .banner { position: absolute; left: 12px; right: 12px; bottom: 40px; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm); color: #fff;
+    font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 0.6rem; opacity: 0; transform: translateY(12px);
+    transition: 0.35s; pointer-events: none; box-shadow: var(--shadow-md); }
+#cvApp .banner.show { opacity: 1; transform: none; animation: cvFlash 1s infinite; }
+#cvApp .banner .ic { font-size: 1.2rem; }
+@keyframes cvFlash { 50% { filter: brightness(1.2); } }
+
+/* ---------- Controls ---------- */
+#cvApp .controls { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.6rem; }
+#cvApp button { font: inherit; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--primary);
+    border-radius: var(--radius-sm); padding: 0.35rem 0.75rem; cursor: pointer; transition: background 0.15s ease; }
+#cvApp button:hover { background: var(--primary-soft); }
+#cvApp button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+#cvApp button.primary:hover { background: var(--primary-dark); }
+#cvApp button.on { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary-mid); }
+#cvApp .steps { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-left: auto; }
+#cvApp .step { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--surface-2); color: var(--text-2);
+    border: 1px solid var(--border); cursor: pointer; }
+#cvApp .step.act { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+#cvApp .logic { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
+@media (max-width: 700px) { #cvApp .logic { grid-template-columns: 1fr 1fr; } }
+#cvApp .lg { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 0.45rem 0.65rem; transition: 0.3s; }
+#cvApp .lg small { display: block; font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+#cvApp .lg b { font-size: 0.8rem; color: var(--text); font-weight: 600; }
+#cvApp .lg.lit { background: var(--primary-soft); border-color: var(--primary-line); }
+#cvApp .lg.lit b { color: var(--primary); }
+
+/* ---------- Status and metrics ---------- */
+#cvApp .status { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.88rem; transition: 0.3s; }
+#cvApp .status .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+#cvApp .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.6rem; }
+#cvApp .m { padding: 0.5rem 0.7rem; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border-soft); transition: 0.3s; }
+#cvApp .m small { display: block; font-size: 0.72rem; color: var(--text-2); font-weight: 500; }
+#cvApp .m b { font-size: 1.25rem; color: var(--primary); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#cvApp .m i { font-style: normal; font-size: 0.7rem; color: var(--muted); }
+#cvApp .m .bar { height: 5px; background: var(--muted-soft); border-radius: 999px; margin-top: 0.35rem; overflow: hidden; }
+#cvApp .m .bar span { display: block; height: 100%; width: 0; background: var(--primary-mid); border-radius: 999px; transition: width 0.3s; }
+#cvApp .m.alert { border-color: #fca5a5; background: #fff7f7; }
+#cvApp .m.alert b { color: var(--danger); }
+#cvApp .m.alert .bar span { background: var(--danger-bright); }
+
+/* ---------- Alarm log ---------- */
+#cvApp .chip { font-size: 0.64rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; color: #fff; background: var(--primary); letter-spacing: 0.02em; white-space: nowrap; }
+#cvApp .log { list-style: none; margin: 0; padding: 0; max-height: 330px; overflow: auto; }
+#cvApp .log li { border: 1px solid var(--border); border-left: 4px solid var(--safe); border-radius: var(--radius-sm); padding: 0.5rem 0.65rem; margin-bottom: 0.45rem; background: #fbfcfe; animation: cvIn 0.4s; }
+#cvApp .log li.empty { border: none; background: none; padding: 0; color: var(--muted); font-size: 0.8rem; }
+#cvApp .log li .t { display: flex; justify-content: space-between; gap: 0.4rem; font-size: 0.82rem; font-weight: 700; color: var(--text); }
+#cvApp .log li .r { font-size: 0.74rem; color: var(--text-2); margin-top: 0.15rem; }
+#cvApp .log li .a { font-size: 0.72rem; margin-top: 0.3rem; font-weight: 600; }
+@keyframes cvIn { from { opacity: 0; transform: translateX(10px); } }
+
+#cvApp .assume { font-size: 0.76rem; color: var(--text-2); line-height: 1.55; margin: 0; padding-left: 1rem; }
+
+/* ---------- SVG scene animation ---------- */
+#cvApp .pp-person { transition: transform 1.2s ease-in-out, opacity 0.8s; }
+#cvApp .pp-person .armsUp, #cvApp .pp-person .armUpR { display: none; }
+#cvApp .pp-person.drink .armR { display: none; }
+#cvApp .pp-person.drink .armUpR { display: inline; }
+#cvApp .pp-person.drink .pp-head { transform: translate(4px, 8px); }
+#cvApp .pp-person.wash .armsDown { display: none; }
+#cvApp .pp-person.wash .armsUp { display: inline; animation: cvBob 0.45s infinite alternate; }
+#cvApp .pp-person.wash .pp-head { transform: translateY(12px); }
+#cvApp .pp-person.shakeA .pp-body { animation: cvShake 0.18s infinite alternate; }
+#cvApp .pp-person.shakeB .pp-body { animation: cvShake 0.18s infinite alternate-reverse; }
+#cvApp .pp-head { transition: transform 0.5s; }
+@keyframes cvBob { to { transform: translateY(-7px); } }
+@keyframes cvShake { from { transform: translate(-5px, 0); } to { transform: translate(6px, -2px); } }
+#cvApp .rec { animation: cvBlink 1s infinite; }
+@keyframes cvBlink { 50% { opacity: 0.15; } }
+#cvApp .zone { transition: opacity 0.4s; }
+#cvApp .box { animation: cvBox 0.35s; }
+@keyframes cvBox { from { opacity: 0; } }
+#cvApp .scanbar { animation: cvScan 3.5s linear infinite; }
+@keyframes cvScan { from { transform: translateY(-40px); } to { transform: translateY(560px); } }
+
+@media (max-width: 600px) {
+    #cvApp .banner { font-size: 0.78rem; bottom: 30px; padding: 0.45rem 0.6rem; }
+    #cvApp .steps { margin-left: 0; }
+}
