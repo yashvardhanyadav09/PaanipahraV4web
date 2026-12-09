@@ -20,6 +20,11 @@
 #cvApp .banner .ic { font-size: 1.2rem; }
 @keyframes cvFlash { 50% { filter: brightness(1.2); } }
 
+#cvApp .audio-tip { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.82); color: #fff;
+    font-size: 0.78rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35);
+    white-space: nowrap; display: none; animation: cvFlash 1.4s infinite; }
+#cvApp .audio-tip.show { display: block; }
+
 /* ---------- Controls ---------- */
 #cvApp .controls { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.6rem; }
 #cvApp button { font: inherit; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--border); background: var(--surface); color: var(--primary);

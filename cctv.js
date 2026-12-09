@@ -86,7 +86,7 @@
   /* ===== UI helpers ===== */
   const steps=$("ppSteps");
   SCN.forEach((s,k)=>{const b=document.createElement("span");b.className="step";b.textContent=(k+1)+". "+s.name;b.onclick=()=>go(k);steps.appendChild(b);});
-  let nextT=0, cur=-1, playing=true, timers=[], sound=false, alarms=0, clockBase=new Date(); clockBase.setHours(10,42,5,0);
+  let nextT=0, cur=-1, playing=true, timers=[], sound=true, alarms=0, clockBase=new Date(); clockBase.setHours(10,42,5,0);
   const cur_m={people:0,dwell:0,wet:0,motion:0}, LIM={people:6,dwell:25,wet:8,motion:0.7}, MAX={people:12,dwell:40,wet:20,motion:1};
   const later=(ms,f)=>timers.push(setTimeout(f,ms));
   const fmt=(k,v)=>k==="motion"?v.toFixed(2):k==="wet"?v.toFixed(1):Math.round(v);
@@ -100,7 +100,7 @@
     $("ppClock").textContent=d.toLocaleDateString("en-GB")+"  "+d.toTimeString().slice(0,8);}
   setInterval(clock,500);clock();
   function simTime(){return new Date(clockBase.getTime()+(performance.now()|0)).toTimeString().slice(0,8);}
-  function beep(sev){if(!sound)return;try{const A=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
+  function beep(sev){if(!sound)return;try{const A=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());if(A.state!=="running")return;
     const n=sev==="crit"?3:2;for(let k=0;k<n;k++){const o=A.createOscillator(),g=A.createGain();o.frequency.value=sev==="crit"?1040:880;o.type="square";
     g.gain.value=.05;o.connect(g);g.connect(A.destination);o.start(A.currentTime+k*.25);o.stop(A.currentTime+k*.25+.15);}}catch(e){}}
 
@@ -163,6 +163,20 @@
   $("ppNext").onclick=()=>go(cur+1);
   $("ppPrev").onclick=()=>go(cur-1);
   $("ppZoneBtn").onclick=function(){const on=this.classList.toggle("on");["zTap","zQueue"].forEach(z=>$(z).style.opacity=on?1:0);};
-  $("ppSound").onclick=function(){sound=!sound;this.textContent=sound?"🔊 Sound on":"🔇 Sound off";this.classList.toggle("on",sound);if(sound)beep("med");};
+  $("ppSound").onclick=function(){sound=!sound;this.textContent=sound?"🔊 Sound on":"🔇 Sound off";this.classList.toggle("on",sound);unlock();if(sound)beep("med");};
+
+  /* Sound is on by default, but browsers only allow audio after the first click or key press on the page.
+     Until then a small prompt is shown over the CCTV view. */
+  function unlock(){
+    try{const A=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
+      if(A.state!=="running")A.resume();
+      A.onstatechange=showPrompt;}catch(e){}
+    showPrompt();
+  }
+  function showPrompt(){const p=$("ppAudioTip");if(!p)return;
+    const ok=beep.ctx&&beep.ctx.state==="running";p.classList.toggle("show",sound&&!ok);}
+  ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+  try{beep.ctx=new (window.AudioContext||window.webkitAudioContext)();beep.ctx.onstatechange=showPrompt;}catch(e){}
+  showPrompt();
   go(0);
 })();
